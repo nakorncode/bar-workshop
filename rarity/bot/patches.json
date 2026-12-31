@@ -1,0 +1,17 @@
+[
+  {
+    "file": "script/standard/manager/brain/market.as",
+    "find": "#include \"market/price.as\"",
+    "replace": "#include \"market/rarity.as\"          // RARITY: the factor a rarity or cursed unit def multiplies UnitPPC by\n#include \"market/price.as\""
+  },
+  {
+    "file": "script/standard/manager/brain/market/production.as",
+    "find": "float ppc = UnitPPC(d);",
+    "replace": "float ppc = UnitPPC(d) * RarityPpcMul(d);"
+  },
+  {
+    "file": "script/standard/manager/brain/market/want_unit.as",
+    "find": "const float v = UnitPPC(d);",
+    "replace": "const float v = UnitPPC(d) * RarityPpcMul(d);"
+  }
+]

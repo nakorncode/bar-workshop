@@ -5,8 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   ToolError,
+  applyPatch,
   buildBot,
   checkSha256,
+  parsePatches,
   parseSettings,
   rewriteAiInfo,
   type BotSettings,
@@ -246,4 +248,75 @@ test("parseSettings rejects a short hash", () => {
     version: "0.1.0",
   });
   assert.throws(() => parseSettings(text), ToolError);
+});
+
+test("a patch edits the released file and is applied", async () => {
+  await withTempDir(async (root) => {
+    const variantDir = await fakeVariant(root);
+    const outDir = join(root, "out");
+    const patches = [{ file: "script/main.as", find: "upstream main", replace: "patched main" }];
+
+    await buildBot({ settings: SETTINGS, variantDir, overlayDir: join(root, "none"), outDir, patches });
+
+    assert.equal(
+      await readFile(join(outDir, "HighRoller", "0.1.0", "script", "main.as"), "utf8"),
+      "patched main\n",
+    );
+  });
+});
+
+test("a patch whose anchor is missing fails the build before the output is touched", async () => {
+  await withTempDir(async (root) => {
+    const variantDir = await fakeVariant(root);
+    const outDir = join(root, "out");
+    const patches = [{ file: "script/main.as", find: "not in the file", replace: "x" }];
+
+    await assert.rejects(
+      buildBot({ settings: SETTINGS, variantDir, overlayDir: join(root, "none"), outDir, patches }),
+      ToolError,
+    );
+    await assert.rejects(access(outDir));
+  });
+});
+
+test("a patch whose anchor occurs twice fails the build", async () => {
+  await withTempDir(async (root) => {
+    const variantDir = await fakeVariant(root);
+    const overlayDir = join(root, "overlay");
+    await writeFileTree(overlayDir, { "script/main.as": "x x\n" });
+    const patches = [{ file: "script/main.as", find: "x", replace: "y" }];
+
+    await assert.rejects(
+      buildBot({ settings: SETTINGS, variantDir, overlayDir, outDir: join(root, "out"), patches }),
+      ToolError,
+    );
+  });
+});
+
+test("a patch for a file that is not in the bot fails the build", async () => {
+  await withTempDir(async (root) => {
+    const variantDir = await fakeVariant(root);
+    const patches = [{ file: "script/absent.as", find: "a", replace: "b" }];
+
+    await assert.rejects(
+      buildBot({ settings: SETTINGS, variantDir, overlayDir: join(root, "none"), outDir: join(root, "out"), patches }),
+      ToolError,
+    );
+  });
+});
+
+test("applyPatch replaces the single occurrence and keeps the rest", () => {
+  const text = applyPatch("one two three\n", { file: "f.as", find: "two", replace: "2" });
+  assert.equal(text, "one 2 three\n");
+  assert.throws(() => applyPatch("a a", { file: "f.as", find: "a", replace: "b" }), ToolError);
+  assert.throws(() => applyPatch("a", { file: "f.as", find: "z", replace: "b" }), ToolError);
+});
+
+test("parsePatches rejects a file outside config/ and script/", () => {
+  const ok = parsePatches(JSON.stringify([{ file: "script/a.as", find: "a", replace: "" }]));
+  assert.equal(ok.length, 1);
+  assert.throws(
+    () => parsePatches(JSON.stringify([{ file: "../x.as", find: "a", replace: "b" }])),
+    ToolError,
+  );
 });

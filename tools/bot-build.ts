@@ -38,8 +38,17 @@ export interface Io {
 export interface Plan {
   // Path relative to the output folder, with "/" separators.
   target: string;
+  // Path inside the bot folder, e.g. script/main.as, with "/" separators.
+  place: string;
   source: string;
   isAiInfo: boolean;
+}
+
+// One text edit of a bot file, from rarity/bot/patches.json. find must occur exactly once in the file.
+export interface Patch {
+  file: string;
+  find: string;
+  replace: string;
 }
 
 export interface BuildResult {
@@ -50,6 +59,7 @@ export interface BuildResult {
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SETTINGS_PATH = join(REPO_ROOT, "rarity", "bot", "bot.json");
 const OVERLAY_DIR = join(REPO_ROOT, "rarity", "bot", "overlay");
+const PATCHES_PATH = join(REPO_ROOT, "rarity", "bot", "patches.json");
 const CACHE_DIR = join(REPO_ROOT, ".cache");
 const USAGE = ["Usage:", "  node tools/bot-build.ts [--source <zip>] [--out <dir>]"].join("\n");
 
@@ -102,6 +112,43 @@ export function parseSettings(text: string): BotSettings {
     throw new ToolError("version must be a plain folder name such as 0.1.0");
   }
   return settings;
+}
+
+// Parses rarity/bot/patches.json: a JSON list of {file, find, replace} strings. Throws ToolError on a bad entry.
+export function parsePatches(text: string): Patch[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    throw new ToolError(`patches.json is not valid JSON: ${errorMessage(err)}`);
+  }
+  if (!Array.isArray(raw)) {
+    throw new ToolError("patches.json must be a list");
+  }
+  return raw.map((item, i) => {
+    const obj = requireObject(item, `patches[${i}]`);
+    const patch: Patch = {
+      file: requireString(obj.file, `patches[${i}].file`),
+      find: requireString(obj.find, `patches[${i}].find`),
+      replace: typeof obj.replace === "string" ? obj.replace : requireString(obj.replace, `patches[${i}].replace`),
+    };
+    if (!OVERLAY_DIRS.some((dir) => patch.file.startsWith(dir)) || patch.file.split("/").includes("..")) {
+      throw new ToolError(`patches[${i}].file must be a path under config/ or script/: ${patch.file}`);
+    }
+    return patch;
+  });
+}
+
+// Applies one patch to the text of its file. Throws ToolError unless find occurs exactly once.
+export function applyPatch(text: string, patch: Patch): string {
+  const first = text.indexOf(patch.find);
+  if (first < 0) {
+    throw new ToolError(`patch anchor not found in ${patch.file}: ${JSON.stringify(patch.find)}`);
+  }
+  if (text.indexOf(patch.find, first + 1) >= 0) {
+    throw new ToolError(`patch anchor is not unique in ${patch.file}: ${JSON.stringify(patch.find)}`);
+  }
+  return text.slice(0, first) + patch.replace + text.slice(first + patch.find.length);
 }
 
 function requireObject(value: unknown, label: string): Record<string, unknown> {
@@ -197,6 +244,7 @@ export async function planFiles(
   const base = `${settings.shortName}/${settings.version}`;
   return [...chosen].map(([place, source]) => ({
     target: `${base}/${place}`,
+    place,
     source,
     isAiInfo: place === "AIInfo.lua",
   }));
@@ -272,12 +320,25 @@ export async function buildBot(options: {
   variantDir: string;
   overlayDir: string;
   outDir: string;
+  patches?: Patch[];
 }): Promise<BuildResult> {
   const { settings, variantDir, overlayDir, outDir } = options;
+  const patches = options.patches ?? [];
   if (REPO_ROOT === outDir || REPO_ROOT.startsWith(outDir + sep)) {
     throw new ToolError(`refusing to replace a folder that holds the repository: ${outDir}`);
   }
   const plans = await planFiles(variantDir, overlayDir, settings);
+  // Patches apply to the file each place finally holds (overlay or release), in list order.
+  // Everything is checked here, before the output folder is touched.
+  const patched = new Map<string, string>();
+  for (const patch of patches) {
+    const plan = plans.find((p) => p.place === patch.file);
+    if (plan === undefined) {
+      throw new ToolError(`patch file is not in the bot: ${patch.file}`);
+    }
+    const current = patched.get(patch.file) ?? (await readFile(plan.source, "utf8"));
+    patched.set(patch.file, applyPatch(current, patch));
+  }
   await checkReplaceable(outDir, settings.shortName);
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
@@ -288,10 +349,14 @@ export async function buildBot(options: {
   for (const plan of plans) {
     const dest = join(outDir, ...plan.target.split("/"));
     await mkdir(dirname(dest), { recursive: true });
-    const original = await readFile(plan.source);
-    const data = plan.isAiInfo
-      ? Buffer.from(rewriteAiInfo(original.toString("utf8"), settings.shortName, settings.version), "utf8")
-      : original;
+    let data: Buffer;
+    if (plan.isAiInfo) {
+      data = Buffer.from(rewriteAiInfo(await readFile(plan.source, "utf8"), settings.shortName, settings.version), "utf8");
+    } else if (patched.has(plan.place)) {
+      data = Buffer.from(patched.get(plan.place) ?? "", "utf8");
+    } else {
+      data = await readFile(plan.source);
+    }
     await writeFile(dest, data);
     bytes += data.length;
   }
@@ -416,7 +481,8 @@ export async function runCli(argv: string[], io: Io = processIo()): Promise<numb
       throw new ToolError(`no ${settings.source.variant} folder in the release zip`);
     }
     const outDir = resolve(opts.out ?? join(REPO_ROOT, "dist", settings.shortName));
-    const result = await buildBot({ settings, variantDir, overlayDir: OVERLAY_DIR, outDir });
+    const patches = parsePatches(await readFile(PATCHES_PATH, "utf8"));
+    const result = await buildBot({ settings, variantDir, overlayDir: OVERLAY_DIR, outDir, patches });
     io.stdout(`built ${settings.shortName} ${settings.version} in ${outDir}\n`);
     io.stdout(`  ${result.files} files, ${result.bytes} bytes\n`);
     const packed = await packZip(outDir);

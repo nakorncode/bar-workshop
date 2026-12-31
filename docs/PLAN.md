@@ -10,7 +10,7 @@ Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑�
 
 | ID | Status | Item | Work |
 |---|---|---|---|
-| P1 | ⬜ todo | Add a tool that decodes, encodes and size-checks tweakdefs lobby lines | - |
+| P1 | ✅ done | Add a tool that decodes, encodes and size-checks tweakdefs lobby lines | - |
 
 ## Tweaks and modes
 

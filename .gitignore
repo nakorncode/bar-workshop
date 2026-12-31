@@ -1,3 +1,4 @@
 docs/handoff/
 .env
 .env.*
+node_modules/

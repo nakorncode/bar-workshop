@@ -23,4 +23,4 @@ The owner, who builds and plays these. Anyone else may read and reuse them, sinc
 
 ## Constraints
 
-- Code or assets from others are copied in only when their license allows it, with credit.
+- Code or assets from others are copied in when their license or their author allows it, or when the owner supplies publicly shared material as a reference, always with credit.

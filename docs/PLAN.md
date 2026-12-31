@@ -1,0 +1,28 @@
+# Plan
+
+What may come next. A row here is no promise.
+
+Highest id used: P4
+
+Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑️ dropped
+
+## Foundation
+
+| ID | Status | Item | Work |
+|---|---|---|---|
+| P1 | ⬜ todo | Add a tool that decodes, encodes and size-checks tweakdefs lobby lines | - |
+
+## Tweaks and modes
+
+| ID | Status | Item | Work |
+|---|---|---|---|
+| P2 | ⬜ todo | Make our own random-rarity tweak, inspired by Beyond All Random | - |
+| P3 | ⬜ todo | Make our own Warcraft 3 style mode, starting from how Castle Fight works | - |
+
+## AI
+
+| ID | Status | Item | Work |
+|---|---|---|---|
+| P4 | ⬜ todo | Run a BARb based AI locally and make the first variant of our own | - |
+
+## Notes

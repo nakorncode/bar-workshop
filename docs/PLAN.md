@@ -2,7 +2,7 @@
 
 What may come next. A row here is no promise.
 
-Highest id used: P4
+Highest id used: P5
 
 Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑️ dropped
 
@@ -16,7 +16,8 @@ Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑�
 
 | ID | Status | Item | Work |
 |---|---|---|---|
-| P2 | ⬜ todo | Make our own random-rarity tweak, inspired by Beyond All Random | - |
+| P2 | ✅ done | Keep paste-ready Beyond All Random presets in `rarity/` | - |
+| P5 | ⬜ todo | Make a bot that builds high-rarity combat units more often | - |
 | P3 | ⬜ todo | Make our own Warcraft 3 style mode, starting from how Castle Fight works | - |
 
 ## AI

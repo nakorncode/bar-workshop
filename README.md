@@ -2,14 +2,12 @@
 
 Mods, tweaks and AI bots for [Beyond All Reason](https://www.beyondallreason.info/), made for fun.
 
-Folders are added as work appears:
+One folder per theme. Open a tweak folder and copy the lines from its `.txt`.
 
 | Folder | Holds |
 | --- | --- |
-| `tweaks/` | tweakdefs and tweakunits snippets |
-| `mods/` | mutators, one `<name>.sdd` folder each |
-| `ai/` | bots |
-| `widgets/` | LuaUI widgets |
+| [`rarity/`](rarity/README.md) | random unit rarity: paste-ready tweaks, later a bot for it |
+| `reference/` | other people's work kept for study |
 | `tools/` | helper scripts |
 | `docs/` | goal, plan and research notes |
 

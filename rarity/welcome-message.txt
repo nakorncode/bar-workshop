@@ -1,0 +1,1 @@
+!welcome-message Rarity match: every unit rolls a random rarity (Mk.N), some are cursed. Tweaks and hosting guide: https://github.com/nakorncode/bar-workshop/tree/main/rarity

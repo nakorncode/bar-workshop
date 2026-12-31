@@ -16,6 +16,8 @@ Rarity shows as `Mk.0` to `Mk.28`; weaker units show as `Cursed Mk.N`.
 
 To remove them: `!bset tweakdefs 0`, `!bset tweakdefs1 0`, `!bset tweakdefs3 0`.
 
+To host a match, with bots and a welcome message, see [HOSTING.md](HOSTING.md).
+
 ## Credit
 
 Built from [Beyond All Random](https://github.com/bazilio91/beyond-all-random) v34 by LoH, which is based on the Random Rarities mod by AMBO and MGGW. This is their work, not covered by this repository's license.

@@ -14,7 +14,7 @@ The owner wants a bot that builds high-rarity combat units more often while buil
 
 ## Answer
 
-Lobby tweak lines cannot do it, because they only change unit definitions. The shortest way is a game gadget that swaps the engine AI's factory orders, which Beyond All Random already ships as `ai_rarity_advisor.lua`; it needs the game files changed. A native AI (BARb fork) is the other way and needs C++ work.
+Lobby tweak lines cannot do it, because they only change unit definitions. For online rooms the way is a native AI that the host installs. apexearth's Apex is the best base: its script can already read custom parameters, so rarity can be handled in AngelScript without rebuilding the C++. Beyond All Random's `ai_rarity_advisor.lua` gadget is simpler but needs the game files changed.
 
 ## Findings
 
@@ -24,8 +24,11 @@ Lobby tweak lines cannot do it, because they only change unit definitions. The s
 | Rarity is stored in `customparams.rarity`; cursed units have `customparams.cursed` instead | verified | `mod.lua` of Beyond All Random |
 | `ai_rarity_advisor.lua` is a synced gadget: with 50% chance it replaces an engine AI factory's non-builder order with the highest-rarity armed mobile unit of that factory | verified | read of the file |
 | That gadget ignores cost and always picks one unit per factory, anti-air and aircraft included | verified | read of the file |
-| The BARb AngelScript bindings expose no custom parameters, while the C++ reads them | verified | `src/circuit/script/InitScript.cpp`, branch `barbarian`, e3bebd3 |
-| The gadget works only where the game is loaded with it (local dev game or mutator), not in normal online rooms | unverified | loading a mutator in a skirmish and in a hosted room would settle it |
+| The upstream BARb AngelScript bindings expose no custom parameters, while the C++ reads them | verified | `src/circuit/script/InitScript.cpp`, branch `barbarian`, e3bebd3 |
+$&
+| Apex binds `CCircuitDef.GetCustomParam` for its AngelScript | verified | `cpp/src/circuit/script/InitScript.cpp` in apexearth/bar-ai, acc3eaa |
+| An Apex release works in hosted multiplayer lobbies with only the host installing it | unverified | stated by its README; hosting one match would settle it |
+| The AI sees the values that tweakdefs set, including `rarity` | unverified | logging `GetCustomParam("rarity")` in a match would settle it |
 
 ## Sources
 

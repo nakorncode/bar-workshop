@@ -17,7 +17,7 @@ Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑�
 | ID | Status | Item | Work |
 |---|---|---|---|
 | P2 | ✅ done | Keep paste-ready Beyond All Random presets in `rarity/` | - |
-| P5 | ⬜ todo | Make a bot that builds high-rarity combat units more often | - |
+| P5 | ⬜ todo | Make a bot that builds high-rarity combat units more often | 20261231-1300-rarity-bot |
 | P3 | ⬜ todo | Make our own Warcraft 3 style mode, starting from how Castle Fight works | - |
 
 ## AI

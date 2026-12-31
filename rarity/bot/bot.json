@@ -1,0 +1,12 @@
+{
+  "source": {
+    "repo": "https://github.com/apexearth/bar-ai",
+    "tag": "v0.5.29",
+    "asset": "Apex-AI-v0.5.29-INSTALL.zip",
+    "sha256": "83bd7a42eb26eb0702f49ec2877d3265eff728adcc6b0c955491f1b00db85d79",
+    "variant": "payload/Apex/v0.5.29"
+  },
+  "engine": "recoil_2026.09.03",
+  "shortName": "HighRoller",
+  "version": "0.1.0"
+}
